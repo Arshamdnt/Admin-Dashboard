@@ -1,0 +1,37 @@
+export type Row = { id: string } & Record<string, string | number>;
+export type SearchParams = Record<string, string | string[] | undefined>;
+export const PAGE_SIZE = 10;
+
+export function queryRows(rows: Row[], params: SearchParams) {
+  const get = (key: string) => (typeof params[key] === "string" ? params[key] : "");
+  const q = get("q").trim().toLowerCase();
+  const status = get("status");
+  const sort = get("sort");
+  const dir = get("dir") === "desc" ? "desc" : "asc";
+
+  const filtered = rows.filter(
+    (row) =>
+      (!status || row.status === status) &&
+      (!q || Object.values(row).some((v) => String(v).toLowerCase().includes(q))),
+  );
+  if (sort) {
+    filtered.sort((a, b) => {
+      const result = String(a[sort] ?? "").localeCompare(String(b[sort] ?? ""), "fa", {
+        numeric: true,
+      });
+      return dir === "asc" ? result : -result;
+    });
+  }
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const page = Math.min(pageCount, Math.max(1, Math.trunc(Number(get("page"))) || 1));
+  return {
+    rows: filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    total: filtered.length,
+    page,
+    pageCount,
+    q,
+    status,
+    sort,
+    dir,
+  };
+}

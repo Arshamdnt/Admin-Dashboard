@@ -1,0 +1,15 @@
+import { notFound } from "next/navigation";
+import { ProductForm } from "@/features/products/product-form";
+import { db } from "@/server/data";
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const product = db.products.find((p) => p.id === id);
+  if (!product) notFound();
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold">ویرایش محصول</h1>
+      <ProductForm id={id} defaultValues={product} />
+    </div>
+  );
+}
