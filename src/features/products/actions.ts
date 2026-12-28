@@ -2,16 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/server/data";
+import { cookies } from "next/headers";
+import { productExists, upsertProduct } from "@/server/repository";
 import { productSchema, type ProductInput } from "./schema";
 
-// TODO: check the session here once authentication exists
 export async function saveProduct(id: string | null, input: ProductInput) {
+  // Server Actions are public endpoints, so the session is checked here too
+  if ((await cookies()).get("session")?.value !== "demo") redirect("/login");
   const data = productSchema.parse(input);
-  const existing = db.products.find((p) => p.id === id);
-  if (id && !existing) throw new Error("Product not found");
-  if (existing) Object.assign(existing, data);
-  else db.products.unshift({ id: `p${crypto.randomUUID()}`, ...data });
+  if (id && !(await productExists(id))) throw new Error("Product not found");
+  await upsertProduct({ ...data, id: id ?? `p${crypto.randomUUID()}` });
   revalidatePath("/products");
   redirect("/products");
 }

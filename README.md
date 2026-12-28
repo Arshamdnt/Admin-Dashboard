@@ -1,6 +1,10 @@
-# پنل مدیریت فروشگاه (نسخه‌ی نمایشی)
+# پنل مدیریت فروشگاه
 
-Next.js (App Router), TypeScript, Tailwind CSS, TanStack Table, Recharts, React Hook Form, Zod.
+داشبورد فارسی و راست‌به‌چپ برای نمونه‌کار. داده‌ها ساختگی‌اند.
+
+**امکانات:** ورود آزمایشی، آمار و نمودار فروش، جدول محصولات، سفارش‌ها و مشتریان (جستجو، مرتب‌سازی، صفحه‌بندی)، فرم محصول، جزئیات سفارش، حالت تاریک و روشن.
+
+**فناوری:** Next.js App Router، TypeScript، Tailwind CSS، TanStack Table، Recharts، React Hook Form، Zod، Drizzle، Postgres.
 
 ## اجرا
 
@@ -9,15 +13,32 @@ npm install
 npm run dev
 ```
 
-بررسی‌ها: `npm run lint`، `npm run typecheck`، `npm test`، `npm run build`
+ورود: `demo@example.com` و `demo1234`. بدون `DATABASE_URL` داده در حافظه می‌ماند.
 
-## محدودیت‌ها
+## دیتابیس (Neon)
 
-- ورود و احراز هویت ندارد؛ هر بازدیدکننده می‌تواند محصول را تغییر دهد.
-- داده در حافظه است و با راه‌اندازی مجدد (یا روی Vercel بین نمونه‌ها) از بین می‌رود.
+1. در Neon یک پروژه بسازید.
+2. رشته‌ی اتصال pooled را در `.env.local` با نام `DATABASE_URL` بگذارید.
+3. `npm run db:push` و سپس `npm run db:seed` (داده‌ی نمونه را از نو می‌سازد).
+
+## بررسی‌ها
+
+`npm run lint`، `npm run typecheck`، `npm test`، `npm run build`.
+برای تست E2E: `npx playwright install chromium` و سپس `npm run test:e2e`.
 
 ## انتشار روی Vercel
 
-1. پروژه را به GitHub بفرستید.
-2. در Vercel گزینه‌ی Add New Project را بزنید و مخزن را انتخاب کنید.
-3. تنظیمات پیش‌فرض Next.js کافی است؛ Deploy را بزنید.
+1. پروژه را به GitHub بفرستید (`.env.local` را commit نکنید).
+2. در Vercel مخزن را import کنید.
+3. متغیر `DATABASE_URL` را در Environment Variables اضافه کنید و Deploy را بزنید.
+
+## ساختار و تصمیم‌ها
+
+- `src/app`: مسیرها، `src/features`: کد هر بخش، `src/server`: دسترسی به داده.
+- وضعیت جدول در URL است و فیلتر روی سرور انجام می‌شود.
+- schema فرم و Server Action یکی است.
+
+## محدودیت‌ها
+
+- ورود واقعی نیست؛ کوکی امضا ندارد و هر کسی می‌تواند محصول را تغییر دهد.
+- فیلتر و صفحه‌بندی بعد از خواندن کل جدول انجام می‌شود؛ برای داده‌ی زیاد باید به SQL منتقل شود.

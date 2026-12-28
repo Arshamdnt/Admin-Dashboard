@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { ThemeSettings } from "@/features/settings/theme-settings";
 
 export const metadata: Metadata = { title: "تنظیمات" };
 
 export default function Page() {
-  return <PagePlaceholder title="تنظیمات" />;
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold">تنظیمات</h1>
+      <ThemeSettings />
+    </div>
+  );
 }

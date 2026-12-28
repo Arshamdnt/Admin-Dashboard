@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ListPage } from "@/components/data-table/list-page";
 import type { SearchParams } from "@/lib/query";
-import { db } from "@/server/data";
+import { getData } from "@/server/repository";
 
 export const metadata: Metadata = { title: "مشتریان" };
 
@@ -10,6 +10,7 @@ export default async function Page({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const db = await getData();
   const rows = db.customers.map((customer) => {
     const orders = db.orders.filter(
       (o) => o.customerId === customer.id && o.status !== "cancelled",

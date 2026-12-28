@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ListPage } from "@/components/data-table/list-page";
 import { Button } from "@/components/ui/button";
 import type { SearchParams } from "@/lib/query";
-import { db } from "@/server/data";
+import { getData } from "@/server/repository";
 
 export const metadata: Metadata = { title: "محصولات" };
 
@@ -12,6 +12,7 @@ export default async function Page({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  const db = await getData();
   return (
     <ListPage
       title="محصولات"

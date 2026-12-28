@@ -13,7 +13,7 @@ import type { Row } from "@/lib/query";
 export type Column = {
   key: string;
   label: string;
-  kind?: "number" | "toman" | "date" | "status" | "edit";
+  kind?: "number" | "toman" | "date" | "status" | "edit" | "order";
 };
 
 const statusLabels: Record<string, string> = {
@@ -61,7 +61,11 @@ export function DataTable({
         );
       },
       cell: ({ row }) =>
-        column.kind === "edit" ? (
+        column.kind === "order" ? (
+          <Link className="text-primary underline" href={`/orders/${row.id}`}>
+            {row.id}
+          </Link>
+        ) : column.kind === "edit" ? (
           <Link className="text-primary underline" href={`/products/${row.id}/edit`}>
             ویرایش
           </Link>

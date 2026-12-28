@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/features/products/product-form";
-import { db } from "@/server/data";
+import { getData } from "@/server/repository";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const db = await getData();
   const product = db.products.find((p) => p.id === id);
   if (!product) notFound();
   return (

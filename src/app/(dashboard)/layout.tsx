@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { logout } from "@/features/auth/actions";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLinks } from "@/components/layout/nav-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -20,8 +22,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="min-w-0 flex-1">
         <header className="flex h-16 items-center justify-between border-b bg-card px-4">
           <MobileNav />
-          <div className="ms-auto">
+          <div className="ms-auto flex items-center gap-2">
             <ThemeToggle />
+            <form action={logout}>
+              <Button variant="ghost">خروج</Button>
+            </form>
           </div>
         </header>
         <main id="main" className="mx-auto max-w-360 p-4 md:p-6">

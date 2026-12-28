@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { SalesChart } from "@/features/overview/sales-chart";
 import { formatNumber, formatToman } from "@/lib/format";
-import { db } from "@/server/data";
+import { getData } from "@/server/repository";
 
 export const metadata: Metadata = { title: "نمای کلی" };
 
-export default function Page() {
+export default async function Page() {
+  const db = await getData();
   const sales = db.orders.filter((o) => o.status !== "cancelled");
   const stats = [
     ["فروش ۳۰ روز", formatToman(sales.reduce((sum, o) => sum + o.total, 0))],
