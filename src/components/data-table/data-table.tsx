@@ -7,6 +7,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import Link from "next/link";
+import { ProductName, StockLevel } from "@/features/products/product-cells";
 import { DeleteProduct } from "@/features/products/delete-product";
 import { formatDate, formatNumber, formatToman } from "@/lib/format";
 import type { Row } from "@/lib/query";
@@ -14,7 +15,7 @@ import type { Row } from "@/lib/query";
 export type Column = {
   key: string;
   label: string;
-  kind?: "number" | "toman" | "date" | "status" | "edit" | "order";
+  kind?: "number" | "toman" | "date" | "status" | "edit" | "order" | "product" | "stock";
 };
 
 const green = "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300";
@@ -86,7 +87,15 @@ export function DataTable({
         );
       },
       cell: ({ row }) =>
-        column.kind === "order" ? (
+        column.kind === "product" ? (
+          <ProductName
+            name={String(row.original.name)}
+            sku={String(row.original.sku)}
+            category={String(row.original.category)}
+          />
+        ) : column.kind === "stock" ? (
+          <StockLevel stock={Number(row.original.stock)} />
+        ) : column.kind === "order" ? (
           <Link className="text-primary underline" href={`/orders/${row.id}`}>
             {row.id}
           </Link>
@@ -104,11 +113,11 @@ export function DataTable({
   });
 
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
+    <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
       <table className="w-full text-sm whitespace-nowrap">
         <thead>
           {table.getHeaderGroups().map((group) => (
-            <tr key={group.id} className="border-b">
+            <tr key={group.id} className="border-b bg-muted/60 text-muted-foreground">
               {group.headers.map((header) => (
                 <th
                   key={header.id}
@@ -130,7 +139,7 @@ export function DataTable({
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="border-b last:border-0">
+            <tr key={row.id} className="border-b last:border-0 hover:bg-muted/40">
               {row.getVisibleCells().map((cell) => (
                 <td key={cell.id} className="p-3 tabular-nums">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}

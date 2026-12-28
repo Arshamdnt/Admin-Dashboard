@@ -41,7 +41,7 @@ npm run dev
 ## حساب‌ها و امنیت
 
 - بیننده: `demo@example.com` و `demo1234` (فقط خواندن).
-- مدیر: `admin@example.com` با رمز `admin1234`.
+- مدیر: `admin@example.com` با رمز `ADMIN_PASSWORD`.
 - `AUTH_SECRET` (رشته‌ی تصادفی، حداقل ۳۲ نویسه) در محیط production الزامی است.
 
 ## محدودیت‌ها

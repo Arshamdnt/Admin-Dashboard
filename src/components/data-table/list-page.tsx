@@ -1,3 +1,4 @@
+import { SearchX } from "lucide-react";
 import Link from "next/link";
 import { formatNumber } from "@/lib/format";
 import { queryRows, type Row, type SearchParams } from "@/lib/query";
@@ -10,14 +11,24 @@ type Props = {
   columns: Column[];
   params: SearchParams;
   statuses?: [string, string][];
+  categories?: string[];
   action?: React.ReactNode;
 };
 
-export function ListPage({ title, rows, columns, params, statuses, action }: Props) {
+export function ListPage({
+  title,
+  rows,
+  columns,
+  params,
+  statuses,
+  categories,
+  action,
+}: Props) {
   const result = queryRows(rows, params);
   const query = {
     q: result.q,
     status: result.status,
+    category: result.category,
     sort: result.sort,
     dir: result.dir,
   };
@@ -28,13 +39,17 @@ export function ListPage({ title, rows, columns, params, statuses, action }: Pro
         <h1 className="text-2xl font-bold">{title}</h1>
         {action}
       </div>
-      <Filters statuses={statuses} />
+      <Filters statuses={statuses} categories={categories} />
       {result.total ? (
         <DataTable columns={columns} rows={result.rows} query={query} />
       ) : (
-        <p className="py-8 text-center text-muted-foreground">
-          نتیجه‌ای پیدا نشد. جستجو یا فیلتر را تغییر دهید.
-        </p>
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card p-12 text-center">
+          <SearchX className="size-10 text-muted-foreground" aria-hidden />
+          <p className="font-medium">نتیجه‌ای پیدا نشد</p>
+          <p className="text-sm text-muted-foreground">
+            عبارت جستجو یا فیلترها را تغییر دهید.
+          </p>
+        </div>
       )}
       <nav aria-label="صفحه‌بندی" className="flex items-center justify-between text-sm">
         <span>

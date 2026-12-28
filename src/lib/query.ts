@@ -9,12 +9,14 @@ export function queryRows(rows: Row[], params: SearchParams) {
   const get = (key: string) => (typeof params[key] === "string" ? params[key] : "");
   const q = get("q").trim();
   const status = get("status");
+  const category = get("category");
   const sort = get("sort");
   const dir = get("dir") === "desc" ? "desc" : "asc";
 
   const filtered = rows.filter(
     (row) =>
       (!status || row.status === status) &&
+      (!category || row.category === category) &&
       (!q || Object.values(row).some((v) => normalize(String(v)).includes(normalize(q)))),
   );
   if (sort) {
@@ -34,6 +36,7 @@ export function queryRows(rows: Row[], params: SearchParams) {
     pageCount,
     q,
     status,
+    category,
     sort,
     dir,
   };

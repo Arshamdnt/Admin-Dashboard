@@ -3,7 +3,13 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
 
-export function Filters({ statuses }: { statuses?: [string, string][] }) {
+export function Filters({
+  statuses,
+  categories,
+}: {
+  statuses?: [string, string][];
+  categories?: string[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -48,6 +54,19 @@ export function Filters({ statuses }: { statuses?: [string, string][] }) {
             <option key={value} value={value}>
               {label}
             </option>
+          ))}
+        </select>
+      )}
+      {categories && (
+        <select
+          aria-label="دسته"
+          className={field}
+          value={params.get("category") ?? ""}
+          onChange={(event) => update("category", event.target.value)}
+        >
+          <option value="">همه‌ی دسته‌ها</option>
+          {categories.map((name) => (
+            <option key={name}>{name}</option>
           ))}
         </select>
       )}
