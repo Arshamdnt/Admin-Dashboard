@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
 import { queryRows, type Row, type SearchParams } from "@/lib/query";
+import { Filters } from "./filters";
 import { DataTable, type Column } from "./data-table";
 
 type Props = {
@@ -21,7 +21,6 @@ export function ListPage({ title, rows, columns, params, statuses, action }: Pro
     sort: result.sort,
     dir: result.dir,
   };
-  const field = "bg-card h-10 rounded-md border px-3 text-sm";
 
   return (
     <div className="space-y-4">
@@ -29,34 +28,7 @@ export function ListPage({ title, rows, columns, params, statuses, action }: Pro
         <h1 className="text-2xl font-bold">{title}</h1>
         {action}
       </div>
-      <form className="flex flex-wrap gap-2" key={`${result.q}-${result.status}`}>
-        <input
-          name="q"
-          type="search"
-          defaultValue={result.q}
-          aria-label="جستجو"
-          placeholder="جستجو"
-          className={field}
-        />
-        {statuses && (
-          <select
-            name="status"
-            defaultValue={result.status}
-            aria-label="وضعیت"
-            className={field}
-          >
-            <option value="">همه‌ی وضعیت‌ها</option>
-            {statuses.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        )}
-        <input type="hidden" name="sort" value={result.sort} />
-        <input type="hidden" name="dir" value={result.dir} />
-        <Button>اعمال</Button>
-      </form>
+      <Filters statuses={statuses} />
       {result.total ? (
         <DataTable columns={columns} rows={result.rows} query={query} />
       ) : (

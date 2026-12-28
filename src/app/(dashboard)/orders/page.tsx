@@ -1,3 +1,5 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- the CSV link is a file download */
+import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import { ListPage } from "@/components/data-table/list-page";
 import type { SearchParams } from "@/lib/query";
@@ -18,6 +20,11 @@ export default async function Page({
   }));
   return (
     <ListPage
+      action={
+        <Button asChild variant="ghost">
+          <a href="/export/orders">خروجی CSV</a>
+        </Button>
+      }
       title="سفارش‌ها"
       params={await searchParams}
       rows={rows}

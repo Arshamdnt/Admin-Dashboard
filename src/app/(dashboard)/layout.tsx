@@ -1,3 +1,4 @@
+import { CommandMenu } from "@/components/layout/command-menu";
 import { Toaster } from "sonner";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/features/auth/actions";
@@ -24,6 +25,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <header className="flex h-16 items-center justify-between border-b bg-card px-4">
           <MobileNav />
           <div className="ms-auto flex items-center gap-2">
+            <CommandMenu />
             <ThemeToggle />
             <form action={logout}>
               <Button variant="ghost">خروج</Button>

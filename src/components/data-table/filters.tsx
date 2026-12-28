@@ -1,0 +1,59 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useTransition } from "react";
+
+export function Filters({ statuses }: { statuses?: [string, string][] }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [pending, startTransition] = useTransition();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const field = "bg-card h-10 rounded-md border px-3 text-sm";
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function update(key: string, value: string) {
+    // Read the live URL so a delayed search never drops a newer filter
+    const next = new URLSearchParams(window.location.search);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    next.delete("page");
+    startTransition(() => router.replace(`${pathname}?${next}`, { scroll: false }));
+  }
+
+  return (
+    <div role="search" aria-busy={pending} className="flex flex-wrap items-center gap-2">
+      <input
+        type="search"
+        aria-label="جستجو"
+        placeholder="جستجو"
+        className={field}
+        defaultValue={params.get("q") ?? ""}
+        onChange={(event) => {
+          const { value } = event.target;
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => update("q", value), 300);
+        }}
+      />
+      {statuses && (
+        <select
+          aria-label="وضعیت"
+          className={field}
+          value={params.get("status") ?? ""}
+          onChange={(event) => update("status", event.target.value)}
+        >
+          <option value="">همه‌ی وضعیت‌ها</option>
+          {statuses.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      )}
+      <span role="status" className="text-sm text-muted-foreground">
+        {pending ? "در حال جستجو…" : ""}
+      </span>
+    </div>
+  );
+}

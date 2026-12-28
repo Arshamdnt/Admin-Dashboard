@@ -1,3 +1,5 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- the CSV link is a file download */
+import { getRole } from "@/features/auth/guard";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ListPage } from "@/components/data-table/list-page";
@@ -13,6 +15,7 @@ export default async function Page({
   searchParams: Promise<SearchParams>;
 }) {
   const db = await getData();
+  const isAdmin = (await getRole()) === "admin";
   return (
     <ListPage
       title="محصولات"
@@ -24,9 +27,16 @@ export default async function Page({
         ["archived", "بایگانی"],
       ]}
       action={
-        <Button asChild>
-          <Link href="/products/new">محصول جدید</Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild variant="ghost">
+            <a href="/export/products">خروجی CSV</a>
+          </Button>
+          {isAdmin && (
+            <Button asChild>
+              <Link href="/products/new">محصول جدید</Link>
+            </Button>
+          )}
+        </div>
       }
       columns={[
         { key: "name", label: "نام" },
@@ -34,7 +44,7 @@ export default async function Page({
         { key: "price", label: "قیمت", kind: "toman" },
         { key: "stock", label: "موجودی", kind: "number" },
         { key: "status", label: "وضعیت", kind: "status" },
-        { key: "id", label: "عملیات", kind: "edit" },
+        ...(isAdmin ? [{ key: "id", label: "عملیات", kind: "edit" as const }] : []),
       ]}
     />
   );

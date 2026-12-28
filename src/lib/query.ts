@@ -2,9 +2,12 @@ export type Row = { id: string } & Record<string, string | number>;
 export type SearchParams = Record<string, string | string[] | undefined>;
 export const PAGE_SIZE = 10;
 
+const normalize = (text: string) =>
+  text.toLowerCase().replaceAll("ي", "ی").replaceAll("ك", "ک");
+
 export function queryRows(rows: Row[], params: SearchParams) {
   const get = (key: string) => (typeof params[key] === "string" ? params[key] : "");
-  const q = get("q").trim().toLowerCase();
+  const q = get("q").trim();
   const status = get("status");
   const sort = get("sort");
   const dir = get("dir") === "desc" ? "desc" : "asc";
@@ -12,7 +15,7 @@ export function queryRows(rows: Row[], params: SearchParams) {
   const filtered = rows.filter(
     (row) =>
       (!status || row.status === status) &&
-      (!q || Object.values(row).some((v) => String(v).toLowerCase().includes(q))),
+      (!q || Object.values(row).some((v) => normalize(String(v)).includes(normalize(q)))),
   );
   if (sort) {
     filtered.sort((a, b) => {

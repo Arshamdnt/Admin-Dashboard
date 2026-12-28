@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/features/auth/guard";
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/features/products/product-form";
 import { getData } from "@/server/repository";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const db = await getData();
   const product = db.products.find((p) => p.id === id);
