@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { db as memory, type Product } from "./data";
+import { db as memory, type Order, type Product } from "./data";
 import { customers, orders, products } from "./schema";
 
 const url = process.env.DATABASE_URL;
@@ -42,4 +42,13 @@ export async function removeProduct(id: string) {
   }
   const index = memory.products.findIndex((p) => p.id === id);
   if (index >= 0) memory.products.splice(index, 1);
+}
+
+export async function saveOrder(order: Order) {
+  if (sql) {
+    await sql.update(orders).set(order).where(eq(orders.id, order.id));
+    return;
+  }
+  const existing = memory.orders.find((o) => o.id === order.id);
+  if (existing) Object.assign(existing, order);
 }

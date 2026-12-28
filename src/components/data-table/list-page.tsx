@@ -13,6 +13,7 @@ type Props = {
   statuses?: [string, string][];
   categories?: string[];
   action?: React.ReactNode;
+  orderFilters?: boolean;
 };
 
 export function ListPage({
@@ -23,12 +24,16 @@ export function ListPage({
   statuses,
   categories,
   action,
+  orderFilters,
 }: Props) {
   const result = queryRows(rows, params);
   const query = {
     q: result.q,
     status: result.status,
     category: result.category,
+    payment: result.payment,
+    from: result.from,
+    to: result.to,
     sort: result.sort,
     dir: result.dir,
   };
@@ -39,7 +44,7 @@ export function ListPage({
         <h1 className="text-2xl font-bold">{title}</h1>
         {action}
       </div>
-      <Filters statuses={statuses} categories={categories} />
+      <Filters statuses={statuses} categories={categories} orderFilters={orderFilters} />
       {result.total ? (
         <DataTable columns={columns} rows={result.rows} query={query} />
       ) : (

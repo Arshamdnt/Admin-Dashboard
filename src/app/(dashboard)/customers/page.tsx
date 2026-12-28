@@ -34,7 +34,7 @@ export default async function Page({
       params={await searchParams}
       rows={rows}
       columns={[
-        { key: "name", label: "نام" },
+        { key: "name", label: "نام", kind: "customer" },
         { key: "email", label: "ایمیل" },
         { key: "city", label: "شهر" },
         { key: "orderCount", label: "سفارش‌ها", kind: "number" },

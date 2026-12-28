@@ -49,3 +49,18 @@
     @apply outline-2 outline-offset-2 outline-primary;
   }
 }
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  :root,
+  .dark {
+    --background: #fff;
+    --card: #fff;
+    --foreground: #000;
+    --muted-foreground: #333;
+  }
+}

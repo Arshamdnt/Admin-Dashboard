@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { orderStatusLabels } from "@/features/orders/status";
 import { SalesChart } from "@/features/overview/sales-chart";
 import { summarize } from "@/features/overview/summary";
 import { formatNumber, formatToman } from "@/lib/format";
@@ -102,6 +103,39 @@ export default async function Page({
           </div>
         ))}
       </section>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="rounded-xl border bg-card p-6">
+          <h2 className="mb-3 font-bold">آخرین سفارش‌ها</h2>
+          <ul className="divide-y">
+            {[...orders]
+              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+              .slice(0, 5)
+              .map((order) => (
+                <li key={order.id} className="flex justify-between gap-2 py-2">
+                  <Link className="text-primary underline" href={`/orders/${order.id}`}>
+                    {order.id}
+                  </Link>
+                  <span>{orderStatusLabels[order.status]}</span>
+                  <span>{formatToman(order.total)}</span>
+                </li>
+              ))}
+          </ul>
+        </section>
+        <section className="rounded-xl border bg-card p-6">
+          <h2 className="mb-3 font-bold">هشدار موجودی</h2>
+          <ul className="divide-y">
+            {products
+              .filter((p) => p.status === "active" && p.stock < 10)
+              .slice(0, 5)
+              .map((p) => (
+                <li key={p.id} className="flex justify-between gap-2 py-2">
+                  <span>{p.name}</span>
+                  <span>{formatNumber(p.stock)} عدد</span>
+                </li>
+              ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

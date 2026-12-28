@@ -1,5 +1,11 @@
 import { integer, jsonb, pgTable, text } from "drizzle-orm/pg-core";
-import type { OrderItem, OrderStatus, PaymentStatus, ProductStatus } from "./data";
+import type {
+  StatusEvent,
+  OrderItem,
+  OrderStatus,
+  PaymentStatus,
+  ProductStatus,
+} from "./data";
 
 export const products = pgTable("products", {
   id: text().primaryKey(),
@@ -21,6 +27,7 @@ export const orders = pgTable("orders", {
   customerId: text()
     .notNull()
     .references(() => customers.id),
+  history: jsonb().$type<StatusEvent[]>().notNull().default([]),
   items: jsonb().$type<OrderItem[]>().notNull(),
   total: integer().notNull(),
   status: text().$type<OrderStatus>().notNull(),

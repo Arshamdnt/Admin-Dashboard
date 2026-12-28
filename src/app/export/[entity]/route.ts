@@ -20,7 +20,7 @@ export async function GET(
       : entity === "customers"
         ? data.customers
         : entity === "orders"
-          ? data.orders.map(({ items, ...order }) => ({
+          ? data.orders.map(({ items, history: _history, ...order }) => ({
               ...order,
               items: items.map((i) => `${i.name} x${i.quantity}`).join("; "),
             }))

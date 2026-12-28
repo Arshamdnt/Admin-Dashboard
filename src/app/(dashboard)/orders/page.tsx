@@ -13,7 +13,7 @@ export default async function Page({
   searchParams: Promise<SearchParams>;
 }) {
   const db = await getData();
-  const rows = db.orders.map(({ items, ...order }) => ({
+  const rows = db.orders.map(({ items, history: _history, ...order }) => ({
     ...order,
     itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
     customer: db.customers.find((c) => c.id === order.customerId)?.name ?? "",
@@ -28,6 +28,7 @@ export default async function Page({
       title="سفارش‌ها"
       params={await searchParams}
       rows={rows}
+      orderFilters
       statuses={[
         ["pending", "در انتظار"],
         ["shipped", "ارسال‌شده"],

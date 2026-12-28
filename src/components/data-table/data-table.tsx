@@ -15,7 +15,16 @@ import type { Row } from "@/lib/query";
 export type Column = {
   key: string;
   label: string;
-  kind?: "number" | "toman" | "date" | "status" | "edit" | "order" | "product" | "stock";
+  kind?:
+    | "number"
+    | "toman"
+    | "date"
+    | "status"
+    | "edit"
+    | "order"
+    | "product"
+    | "stock"
+    | "customer";
 };
 
 const green = "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300";
@@ -87,7 +96,11 @@ export function DataTable({
         );
       },
       cell: ({ row }) =>
-        column.kind === "product" ? (
+        column.kind === "customer" ? (
+          <Link className="text-primary underline" href={`/customers/${row.id}`}>
+            {String(row.original.name)}
+          </Link>
+        ) : column.kind === "product" ? (
           <ProductName
             name={String(row.original.name)}
             sku={String(row.original.sku)}

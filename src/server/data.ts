@@ -17,7 +17,9 @@ export type OrderItem = {
   unitPrice: Toman;
   quantity: number;
 };
+export type StatusEvent = { label: string; at: string };
 export type Order = {
+  history: StatusEvent[];
   id: string;
   customerId: string;
   items: OrderItem[];
@@ -95,6 +97,7 @@ function seed() {
             ? "unpaid"
             : "paid",
       createdAt: new Date(now - age * 86_400_000).toISOString(),
+      history: [],
     };
   });
   return { products, customers, orders };

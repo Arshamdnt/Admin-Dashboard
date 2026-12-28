@@ -6,7 +6,9 @@ import { useEffect, useRef, useTransition } from "react";
 export function Filters({
   statuses,
   categories,
+  orderFilters,
 }: {
+  orderFilters?: boolean;
   statuses?: [string, string][];
   categories?: string[];
 }) {
@@ -69,6 +71,37 @@ export function Filters({
             <option key={name}>{name}</option>
           ))}
         </select>
+      )}
+      {orderFilters && (
+        <>
+          <select
+            aria-label="پرداخت"
+            className={field}
+            value={params.get("payment") ?? ""}
+            onChange={(event) => update("payment", event.target.value)}
+          >
+            <option value="">همه‌ی پرداخت‌ها</option>
+            <option value="paid">پرداخت‌شده</option>
+            <option value="unpaid">پرداخت‌نشده</option>
+            <option value="refunded">بازپرداخت</option>
+          </select>
+          {(
+            [
+              ["from", "از تاریخ (میلادی)"],
+              ["to", "تا تاریخ (میلادی)"],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key} className="flex items-center gap-1 text-sm">
+              {label}
+              <input
+                type="date"
+                className={field}
+                value={params.get(key) ?? ""}
+                onChange={(event) => update(key, event.target.value)}
+              />
+            </label>
+          ))}
+        </>
       )}
       <span role="status" className="text-sm text-muted-foreground">
         {pending ? "در حال جستجو…" : ""}
