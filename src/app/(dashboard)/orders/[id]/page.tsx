@@ -4,13 +4,17 @@ import { getData } from "@/server/repository";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { orders, customers, products } = await getData();
+  const { orders, customers } = await getData();
   const order = orders.find((o) => o.id === id);
   if (!order) notFound();
   const details = [
     ["مشتری", customers.find((c) => c.id === order.customerId)?.name ?? "—"],
-    ["محصول", products.find((p) => p.id === order.productId)?.name ?? "—"],
-    ["تعداد", formatNumber(order.quantity)],
+    [
+      "پرداخت",
+      { paid: "پرداخت‌شده", unpaid: "پرداخت‌نشده", refunded: "بازپرداخت" }[
+        order.paymentStatus
+      ],
+    ],
     ["مبلغ", formatToman(order.total)],
     ["تاریخ", formatDate(order.createdAt)],
   ];
@@ -25,6 +29,19 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </div>
         ))}
       </dl>
+      <ul
+        aria-label="اقلام سفارش"
+        className="max-w-md space-y-2 rounded-lg border bg-card p-6"
+      >
+        {order.items.map((item, i) => (
+          <li key={i} className="flex justify-between gap-4">
+            <span>
+              {item.name} × {formatNumber(item.quantity)}
+            </span>
+            <span>{formatToman(item.unitPrice * item.quantity)}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -11,8 +11,9 @@ export default async function Page({
   searchParams: Promise<SearchParams>;
 }) {
   const db = await getData();
-  const rows = db.orders.map((order) => ({
+  const rows = db.orders.map(({ items, ...order }) => ({
     ...order,
+    itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
     customer: db.customers.find((c) => c.id === order.customerId)?.name ?? "",
   }));
   return (
@@ -29,6 +30,8 @@ export default async function Page({
       columns={[
         { key: "id", label: "شماره", kind: "order" },
         { key: "customer", label: "مشتری" },
+        { key: "itemCount", label: "اقلام", kind: "number" },
+        { key: "paymentStatus", label: "پرداخت", kind: "status" },
         { key: "total", label: "مبلغ", kind: "toman" },
         { key: "status", label: "وضعیت", kind: "status" },
         { key: "createdAt", label: "تاریخ", kind: "date" },

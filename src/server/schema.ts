@@ -1,5 +1,5 @@
-import { integer, pgTable, text } from "drizzle-orm/pg-core";
-import type { OrderStatus, ProductStatus } from "./data";
+import { integer, jsonb, pgTable, text } from "drizzle-orm/pg-core";
+import type { OrderItem, OrderStatus, PaymentStatus, ProductStatus } from "./data";
 
 export const products = pgTable("products", {
   id: text().primaryKey(),
@@ -15,16 +15,15 @@ export const customers = pgTable("customers", {
   email: text().notNull(),
   city: text().notNull(),
 });
+// Items are stored as a purchase-time snapshot
 export const orders = pgTable("orders", {
   id: text().primaryKey(),
   customerId: text()
     .notNull()
     .references(() => customers.id),
-  productId: text()
-    .notNull()
-    .references(() => products.id),
-  quantity: integer().notNull(),
+  items: jsonb().$type<OrderItem[]>().notNull(),
   total: integer().notNull(),
   status: text().$type<OrderStatus>().notNull(),
+  paymentStatus: text().$type<PaymentStatus>().notNull(),
   createdAt: text().notNull(),
 });

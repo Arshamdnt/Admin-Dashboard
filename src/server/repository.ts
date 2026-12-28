@@ -34,3 +34,12 @@ export async function productExists(id: string) {
   if (!sql) return memory.products.some((p) => p.id === id);
   return (await sql.select().from(products).where(eq(products.id, id))).length > 0;
 }
+
+export async function removeProduct(id: string) {
+  if (sql) {
+    await sql.delete(products).where(eq(products.id, id));
+    return;
+  }
+  const index = memory.products.findIndex((p) => p.id === id);
+  if (index >= 0) memory.products.splice(index, 1);
+}

@@ -1,3 +1,4 @@
+import { Toaster } from "sonner";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/features/auth/actions";
 import { MobileNav } from "@/components/layout/mobile-nav";
@@ -32,6 +33,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <main id="main" className="mx-auto max-w-360 p-4 md:p-6">
           {children}
         </main>
+        <Toaster position="bottom-left" dir="rtl" richColors />
       </div>
     </div>
   );

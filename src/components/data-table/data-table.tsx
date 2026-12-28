@@ -7,6 +7,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import Link from "next/link";
+import { DeleteProduct } from "@/features/products/delete-product";
 import { formatDate, formatNumber, formatToman } from "@/lib/format";
 import type { Row } from "@/lib/query";
 
@@ -14,6 +15,20 @@ export type Column = {
   key: string;
   label: string;
   kind?: "number" | "toman" | "date" | "status" | "edit" | "order";
+};
+
+const green = "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300";
+const amber = "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300";
+const red = "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300";
+const statusColors: Record<string, string> = {
+  active: green,
+  delivered: green,
+  paid: green,
+  draft: amber,
+  pending: amber,
+  unpaid: amber,
+  cancelled: red,
+  refunded: red,
 };
 
 const statusLabels: Record<string, string> = {
@@ -24,13 +39,23 @@ const statusLabels: Record<string, string> = {
   shipped: "ارسال‌شده",
   delivered: "تحویل‌شده",
   cancelled: "لغوشده",
+  paid: "پرداخت‌شده",
+  unpaid: "پرداخت‌نشده",
+  refunded: "بازپرداخت",
 };
 
 function format(value: string | number, kind: Column["kind"]) {
   if (kind === "toman") return formatToman(Number(value));
   if (kind === "number") return formatNumber(Number(value));
   if (kind === "date") return formatDate(String(value));
-  if (kind === "status") return statusLabels[value] ?? value;
+  if (kind === "status")
+    return (
+      <span
+        className={`rounded-full px-2 py-1 text-xs font-medium ${statusColors[value] ?? "bg-muted"}`}
+      >
+        {statusLabels[value] ?? value}
+      </span>
+    );
   return value;
 }
 
@@ -66,9 +91,12 @@ export function DataTable({
             {row.id}
           </Link>
         ) : column.kind === "edit" ? (
-          <Link className="text-primary underline" href={`/products/${row.id}/edit`}>
-            ویرایش
-          </Link>
+          <span className="flex gap-3">
+            <Link className="text-primary underline" href={`/products/${row.id}/edit`}>
+              ویرایش
+            </Link>
+            <DeleteProduct id={row.id} name={String(row.original.name)} />
+          </span>
         ) : (
           format(row.original[column.key] ?? "", column.kind)
         ),

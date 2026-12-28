@@ -1,44 +1,106 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SalesChart } from "@/features/overview/sales-chart";
+import { summarize } from "@/features/overview/summary";
 import { formatNumber, formatToman } from "@/lib/format";
+import type { SearchParams } from "@/lib/query";
 import { getData } from "@/server/repository";
 
 export const metadata: Metadata = { title: "نمای کلی" };
 
-export default async function Page() {
-  const db = await getData();
-  const sales = db.orders.filter((o) => o.status !== "cancelled");
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const value = Number((await searchParams).range);
+  const range = value === 7 || value === 90 ? value : 30;
+  const { orders, products } = await getData();
+  const { current, previous, daily, categories } = summarize(orders, products, range);
   const stats = [
-    ["فروش ۳۰ روز", formatToman(sales.reduce((sum, o) => sum + o.total, 0))],
-    ["سفارش‌های معتبر", formatNumber(sales.length)],
-    ["مشتریان", formatNumber(db.customers.length)],
-    ["محصولات کم‌موجودی", formatNumber(db.products.filter((p) => p.stock < 10).length)],
+    {
+      label: "فروش",
+      text: formatToman(current.sales),
+      now: current.sales,
+      before: previous.sales,
+    },
+    {
+      label: "سفارش‌ها",
+      text: formatNumber(current.count),
+      now: current.count,
+      before: previous.count,
+    },
+    {
+      label: "میانگین سفارش",
+      text: formatToman(current.average),
+      now: current.average,
+      before: previous.average,
+    },
   ];
-  const byDay = new Map<string, number>();
-  for (const order of sales) {
-    const day = order.createdAt.slice(0, 10);
-    byDay.set(day, (byDay.get(day) ?? 0) + order.total);
-  }
-  const data = [...byDay]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([day, total]) => ({ day, total }));
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">نمای کلی</h1>
-      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map(([label, value]) => (
-          <div key={label} className="rounded-lg border bg-card p-6">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="mt-2 text-xl font-bold">{value}</dd>
-          </div>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">نمای کلی</h1>
+        <nav
+          aria-label="بازه‌ی زمانی"
+          className="flex gap-1 rounded-lg border bg-card p-1 text-sm"
+        >
+          {[7, 30, 90].map((days) => (
+            <Link
+              key={days}
+              href={{ query: { range: days } }}
+              aria-current={days === range ? "page" : undefined}
+              className="rounded-md px-3 py-1 aria-[current]:bg-primary aria-[current]:text-primary-foreground"
+            >
+              {formatNumber(days)} روز
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <dl className="grid gap-4 md:grid-cols-3">
+        {stats.map(({ label, text, now, before }) => {
+          const change = before ? Math.round(((now - before) / before) * 100) : null;
+          return (
+            <div key={label} className="rounded-lg border bg-card p-6">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="mt-2 text-xl font-bold">{text}</dd>
+              <dd className="mt-1 text-sm text-muted-foreground">
+                {change === null
+                  ? "بدون داده‌ی قبلی"
+                  : `${change >= 0 ? "▲ افزایش" : "▼ کاهش"} ${formatNumber(Math.abs(change))}٪ نسبت به دوره‌ی قبل`}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
       <section aria-labelledby="sales-title" className="rounded-lg border bg-card p-6">
         <h2 id="sales-title" className="mb-4 font-bold">
           فروش روزانه
         </h2>
-        <SalesChart data={data} />
+        <SalesChart data={daily} />
+      </section>
+      <section
+        aria-labelledby="category-title"
+        className="space-y-3 rounded-lg border bg-card p-6"
+      >
+        <h2 id="category-title" className="font-bold">
+          سهم دسته‌ها از فروش
+        </h2>
+        {categories.map(({ name, share }) => (
+          <div key={name}>
+            <p className="flex justify-between text-sm">
+              <span>{name}</span>
+              <span>{formatNumber(share)}٪</span>
+            </p>
+            <div aria-hidden className="mt-1 h-2 rounded-full bg-muted">
+              <div
+                className="h-2 rounded-full bg-primary"
+                style={{ width: `${share}%` }}
+              />
+            </div>
+          </div>
+        ))}
       </section>
     </div>
   );

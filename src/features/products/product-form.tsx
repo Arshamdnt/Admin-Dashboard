@@ -1,6 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { saveProduct } from "./actions";
@@ -28,14 +30,20 @@ export function ProductForm({
     resolver: zodResolver(productSchema),
     defaultValues: defaultValues ?? { status: "draft" },
   });
+  const router = useRouter();
+  async function save(data: ProductInput) {
+    try {
+      await saveProduct(id, data);
+      toast.success("محصول ذخیره شد");
+      router.push("/products");
+    } catch {
+      toast.error("ذخیره‌ی محصول ناموفق بود");
+    }
+  }
   const field = "bg-card mt-1 block h-10 w-full rounded-md border px-3";
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit((data) => saveProduct(id, data))}
-      className="max-w-md space-y-4"
-    >
+    <form noValidate onSubmit={handleSubmit(save)} className="max-w-md space-y-4">
       {fields.map(([name, label, type]) => (
         <div key={name}>
           <label htmlFor={name}>{label}</label>

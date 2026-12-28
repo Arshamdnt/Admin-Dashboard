@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { productExists, upsertProduct } from "@/server/repository";
+import { productExists, removeProduct, upsertProduct } from "@/server/repository";
 import { productSchema, type ProductInput } from "./schema";
 
 export async function saveProduct(id: string | null, input: ProductInput) {
@@ -13,5 +13,10 @@ export async function saveProduct(id: string | null, input: ProductInput) {
   if (id && !(await productExists(id))) throw new Error("Product not found");
   await upsertProduct({ ...data, id: id ?? `p${crypto.randomUUID()}` });
   revalidatePath("/products");
-  redirect("/products");
+}
+
+export async function deleteProduct(id: string) {
+  if ((await cookies()).get("session")?.value !== "demo") redirect("/login");
+  await removeProduct(id);
+  revalidatePath("/products");
 }
