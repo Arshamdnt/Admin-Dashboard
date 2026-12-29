@@ -64,3 +64,8 @@
     --muted-foreground: #333;
   }
 }
+
+.rdp-root {
+  --rdp-accent-color: var(--primary);
+  --rdp-accent-background-color: var(--muted);
+}

@@ -26,6 +26,9 @@ export default async function Page({
       action={
         <div className="flex gap-2">
           <Button asChild variant="ghost">
+            <Link href="/orders/board">نمای برد</Link>
+          </Button>
+          <Button asChild variant="ghost">
             <a href="/export/orders">خروجی CSV</a>
           </Button>
           {isAdmin && (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { orderStatusLabels } from "@/features/orders/status";
 import { SalesChart } from "@/features/overview/sales-chart";
 import { summarize } from "@/features/overview/summary";
+import { daysOfStock, recentSales } from "@/features/products/forecast";
 import { formatNumber, formatToman } from "@/lib/format";
 import type { SearchParams } from "@/lib/query";
 import { getData } from "@/server/repository";
@@ -17,6 +18,15 @@ export default async function Page({
   const value = Number((await searchParams).range);
   const range = value === 7 || value === 90 ? value : 30;
   const { orders, products } = await getData();
+  const recent = recentSales(orders);
+  const runningOut = products
+    .filter((p) => p.status === "active")
+    .flatMap((p) => {
+      const days = daysOfStock(p.stock, recent.get(p.id) ?? 0);
+      return days !== null && days <= 30 ? [{ id: p.id, name: p.name, days }] : [];
+    })
+    .sort((a, b) => a.days - b.days)
+    .slice(0, 5);
   const { current, previous, daily, categories } = summarize(orders, products, range);
   const stats = [
     {
@@ -122,18 +132,22 @@ export default async function Page({
           </ul>
         </section>
         <section className="rounded-xl border bg-card p-6">
-          <h2 className="mb-3 font-bold">هشدار موجودی</h2>
+          <h2 className="mb-3 font-bold">پیش‌بینی اتمام موجودی</h2>
           <ul className="divide-y">
-            {products
-              .filter((p) => p.status === "active" && p.stock < 10)
-              .slice(0, 5)
-              .map((p) => (
-                <li key={p.id} className="flex justify-between gap-2 py-2">
-                  <span>{p.name}</span>
-                  <span>{formatNumber(p.stock)} عدد</span>
-                </li>
-              ))}
+            {runningOut.map((p) => (
+              <li key={p.id} className="flex justify-between gap-2 py-2">
+                <span>{p.name}</span>
+                <span>
+                  {p.days === 0 ? "تمام شده" : `${formatNumber(p.days)} روز دیگر`}
+                </span>
+              </li>
+            ))}
           </ul>
+          {runningOut.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              تا ۳۰ روز آینده کمبودی پیش‌بینی نمی‌شود.
+            </p>
+          )}
         </section>
       </div>
     </div>

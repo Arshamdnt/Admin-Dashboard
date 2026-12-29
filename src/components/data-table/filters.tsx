@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { DateField } from "./date-field";
 import { useEffect, useRef, useTransition } from "react";
 
 export function Filters({
@@ -87,22 +88,16 @@ export function Filters({
             <option value="unpaid">پرداخت‌نشده</option>
             <option value="refunded">بازپرداخت</option>
           </select>
-          {(
-            [
-              ["from", "از تاریخ (میلادی)"],
-              ["to", "تا تاریخ (میلادی)"],
-            ] as const
-          ).map(([key, label]) => (
-            <label key={key} className="flex items-center gap-1 text-sm">
-              {label}
-              <input
-                type="date"
-                className={field}
-                value={params.get(key) ?? ""}
-                onChange={(event) => update(key, event.target.value)}
-              />
-            </label>
-          ))}
+          <DateField
+            label="از تاریخ"
+            value={params.get("from") ?? ""}
+            onChange={(v) => update("from", v)}
+          />
+          <DateField
+            label="تا تاریخ"
+            value={params.get("to") ?? ""}
+            onChange={(v) => update("to", v)}
+          />
         </>
       )}
       {cities && (

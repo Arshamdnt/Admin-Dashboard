@@ -6,6 +6,7 @@ import { ListPage } from "@/components/data-table/list-page";
 import { Button } from "@/components/ui/button";
 import { getRole } from "@/features/auth/guard";
 import catalogPhotos from "@/lib/catalog-photos.json";
+import { daysOfStock, recentSales } from "@/features/products/forecast";
 import { formatNumber, formatToman } from "@/lib/format";
 import type { SearchParams } from "@/lib/query";
 import { getData } from "@/server/repository";
@@ -27,6 +28,7 @@ export default async function Page({
   const isAdmin = (await getRole()) === "admin";
   const { products, orders } = await getData();
   const items = orders.filter((o) => o.status !== "cancelled").flatMap((o) => o.items);
+  const recent = recentSales(orders);
   const rows = products.map((product) => {
     const sales = items.filter((item) => item.productId === product.id);
     return {
@@ -35,6 +37,14 @@ export default async function Page({
       sku: product.sku || product.id.slice(0, 8).toUpperCase(),
       // Uploaded photo first, then a downloaded one, then the bundled artwork
       image: product.image || seedImage(product.id),
+      runway: (() => {
+        const days = daysOfStock(product.stock, recent.get(product.id) ?? 0);
+        return days === null
+          ? "بدون فروش اخیر"
+          : days === 0
+            ? "تمام شده"
+            : `حدود ${formatNumber(days)} روز`;
+      })(),
       sold: sales.reduce((sum, item) => sum + item.quantity, 0),
       revenue: sales.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
     };
@@ -134,6 +144,7 @@ export default async function Page({
           { key: "category", label: "دسته" },
           { key: "price", label: "قیمت", kind: "toman" },
           { key: "stock", label: "موجودی", kind: "stock" },
+          { key: "runway", label: "اتمام موجودی" },
           { key: "sold", label: "فروش", kind: "number" },
           { key: "revenue", label: "درآمد", kind: "toman" },
           { key: "status", label: "وضعیت", kind: "status" },

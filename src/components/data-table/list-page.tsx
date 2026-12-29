@@ -1,5 +1,6 @@
 import { SearchX } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
 import { queryRows, type Row, type SearchParams } from "@/lib/query";
 import { Filters } from "./filters";
@@ -65,19 +66,37 @@ export function ListPage({
           </p>
         </div>
       )}
-      <nav aria-label="صفحه‌بندی" className="flex items-center justify-between text-sm">
+      <nav
+        aria-label="صفحه‌بندی"
+        className="flex flex-wrap items-center justify-between gap-3 text-sm"
+      >
+        {result.page > 1 ? (
+          <Button asChild variant="ghost">
+            <Link
+              className="border bg-card"
+              href={{ query: { ...query, page: result.page - 1 } }}
+            >
+              ۱۰ مورد قبلی
+            </Link>
+          </Button>
+        ) : (
+          <Button variant="ghost" className="border" disabled>
+            ۱۰ مورد قبلی
+          </Button>
+        )}
         <span>
           {formatNumber(result.total)} مورد، صفحه‌ی {formatNumber(result.page)} از{" "}
           {formatNumber(result.pageCount)}
         </span>
-        <span className="flex gap-4">
-          {result.page > 1 && (
-            <Link href={{ query: { ...query, page: result.page - 1 } }}>قبلی</Link>
-          )}
-          {result.page < result.pageCount && (
-            <Link href={{ query: { ...query, page: result.page + 1 } }}>بعدی</Link>
-          )}
-        </span>
+        {result.page < result.pageCount ? (
+          <Button asChild>
+            <Link href={{ query: { ...query, page: result.page + 1 } }}>
+              ۱۰ مورد بعدی
+            </Link>
+          </Button>
+        ) : (
+          <Button disabled>۱۰ مورد بعدی</Button>
+        )}
       </nav>
     </div>
   );

@@ -25,8 +25,7 @@ export async function changeOrder(id: string, formData: FormData) {
         await upsertProduct({ ...product, stock: product.stock + item.quantity });
     }
   }
-  revalidatePath("/orders");
-  revalidatePath(`/orders/${id}`);
+  revalidatePath("/orders", "layout");
 }
 
 export async function createOrder(_: string, formData: FormData) {
