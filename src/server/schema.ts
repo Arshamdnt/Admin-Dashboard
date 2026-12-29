@@ -8,6 +8,9 @@ import type {
 } from "./data";
 
 export const products = pgTable("products", {
+  image: text().notNull().default(""),
+  sku: text().notNull().default(""),
+  description: text().notNull().default(""),
   id: text().primaryKey(),
   name: text().notNull(),
   category: text().notNull(),

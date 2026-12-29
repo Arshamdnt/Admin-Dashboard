@@ -1,4 +1,5 @@
 import { Cpu, House, Package, Shirt } from "lucide-react";
+import Image from "next/image";
 import { formatNumber } from "@/lib/format";
 
 const looks: Record<string, { icon: typeof Package; tone: string }> = {
@@ -11,10 +12,12 @@ export function ProductName({
   name,
   sku,
   category,
+  image,
 }: {
   name: string;
   sku: string;
   category: string;
+  image: string;
 }) {
   const { icon: Icon, tone } = looks[category] ?? {
     icon: Package,
@@ -23,11 +26,22 @@ export function ProductName({
   return (
     <span className="flex items-center gap-3">
       {/* Generated artwork stands in for product photos */}
-      <span
-        className={`flex size-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-white ${tone}`}
-      >
-        <Icon className="size-5" aria-hidden />
-      </span>
+      {image ? (
+        <Image
+          unoptimized
+          src={image}
+          alt=""
+          width={44}
+          height={44}
+          className="size-11 shrink-0 rounded-xl object-cover"
+        />
+      ) : (
+        <span
+          className={`flex size-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-white ${tone}`}
+        >
+          <Icon className="size-5" aria-hidden />
+        </span>
+      )}
       <span>
         <span className="block font-medium">{name}</span>
         <span className="block text-xs text-muted-foreground" dir="ltr">

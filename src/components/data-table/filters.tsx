@@ -7,7 +7,9 @@ export function Filters({
   statuses,
   categories,
   orderFilters,
+  cities,
 }: {
+  cities?: string[];
   orderFilters?: boolean;
   statuses?: [string, string][];
   categories?: string[];
@@ -101,6 +103,34 @@ export function Filters({
               />
             </label>
           ))}
+        </>
+      )}
+      {cities && (
+        <>
+          <select
+            aria-label="شهر"
+            className={field}
+            value={params.get("city") ?? ""}
+            onChange={(event) => update("city", event.target.value)}
+          >
+            <option value="">همه‌ی شهرها</option>
+            {cities.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+          <input
+            type="number"
+            min={0}
+            aria-label="حداقل مجموع خرید (تومان)"
+            placeholder="حداقل خرید (تومان)"
+            className={field}
+            defaultValue={params.get("min") ?? ""}
+            onChange={(event) => {
+              const { value } = event.target;
+              clearTimeout(timer.current);
+              timer.current = setTimeout(() => update("min", value), 300);
+            }}
+          />
         </>
       )}
       <span role="status" className="text-sm text-muted-foreground">

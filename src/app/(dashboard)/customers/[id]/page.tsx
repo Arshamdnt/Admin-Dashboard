@@ -19,6 +19,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <div className="max-w-2xl space-y-4">
       <h1 className="text-2xl font-bold">{customer.name}</h1>
+      <Link className="text-primary underline" href={`/customers/${id}/edit`}>
+        ویرایش مشتری
+      </Link>
       <div className="rounded-xl border bg-card p-6 shadow-sm">
         <p>
           {customer.email}، {customer.city}

@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { db as memory, type Order, type Product } from "./data";
+import { db as memory, type Customer, type Order, type Product } from "./data";
 import { customers, orders, products } from "./schema";
 
 const url = process.env.DATABASE_URL;
@@ -51,4 +51,33 @@ export async function saveOrder(order: Order) {
   }
   const existing = memory.orders.find((o) => o.id === order.id);
   if (existing) Object.assign(existing, order);
+}
+
+export async function upsertCustomer(customer: Customer) {
+  if (sql) {
+    await sql
+      .insert(customers)
+      .values(customer)
+      .onConflictDoUpdate({ target: customers.id, set: customer });
+    return;
+  }
+  const existing = memory.customers.find((c) => c.id === customer.id);
+  if (existing) Object.assign(existing, customer);
+  else memory.customers.unshift(customer);
+}
+
+export async function insertOrder(order: Order) {
+  if (sql) await sql.insert(orders).values(order);
+  else memory.orders.unshift(order);
+}
+
+export async function renameCategory(from: string, to: string) {
+  if (sql)
+    await sql.update(products).set({ category: to }).where(eq(products.category, from));
+  else for (const p of memory.products) if (p.category === from) p.category = to;
+}
+
+export async function setProductStatus(ids: string[], status: Product["status"]) {
+  if (sql) await sql.update(products).set({ status }).where(inArray(products.id, ids));
+  else for (const p of memory.products) if (ids.includes(p.id)) p.status = status;
 }

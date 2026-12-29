@@ -3,12 +3,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { ImageField } from "./image-field";
 import { saveProduct } from "./actions";
 import { productSchema, type ProductInput } from "./schema";
 
 const fields = [
+  ["sku", "کد کالا (SKU، یکتا)", "text"],
   ["name", "نام", "text"],
   ["category", "دسته", "text"],
   ["price", "قیمت (تومان)", "number"],
@@ -25,11 +27,14 @@ export function ProductForm({
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ProductInput>({
     resolver: zodResolver(productSchema),
-    defaultValues: defaultValues ?? { status: "draft" },
+    defaultValues: defaultValues ?? { status: "draft", description: "", image: "" },
   });
+  const image = useWatch({ control, name: "image" });
   const router = useRouter();
   async function save(data: ProductInput) {
     try {
@@ -44,6 +49,15 @@ export function ProductForm({
 
   return (
     <form noValidate onSubmit={handleSubmit(save)} className="max-w-md space-y-4">
+      <ImageField
+        value={image ?? ""}
+        onChange={(v) => setValue("image", v, { shouldValidate: true })}
+      />
+      {errors.image && (
+        <p role="alert" className="text-sm text-red-700">
+          {errors.image.message}
+        </p>
+      )}
       {fields.map(([name, label, type]) => (
         <div key={name}>
           <label htmlFor={name}>{label}</label>
@@ -65,6 +79,20 @@ export function ProductForm({
           )}
         </div>
       ))}
+      <div>
+        <label htmlFor="description">توضیحات</label>
+        <textarea
+          id="description"
+          rows={4}
+          className="mt-1 w-full rounded-md border bg-card p-3"
+          {...register("description")}
+        />
+        {errors.description && (
+          <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+            {errors.description.message}
+          </p>
+        )}
+      </div>
       <div>
         <label htmlFor="status">وضعیت</label>
         <select id="status" className={field} {...register("status")}>

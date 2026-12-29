@@ -16,7 +16,7 @@ export async function GET(
   const data = await getData();
   const rows: object[] | null =
     entity === "products"
-      ? data.products
+      ? data.products.map(({ image: _image, ...product }) => product)
       : entity === "customers"
         ? data.customers
         : entity === "orders"

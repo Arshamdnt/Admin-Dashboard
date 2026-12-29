@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- the CSV link is a file download */
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { getRole } from "@/features/auth/guard";
 import { ListPage } from "@/components/data-table/list-page";
 import type { SearchParams } from "@/lib/query";
 import { getData } from "@/server/repository";
@@ -13,6 +15,7 @@ export default async function Page({
   searchParams: Promise<SearchParams>;
 }) {
   const db = await getData();
+  const isAdmin = (await getRole()) === "admin";
   const rows = db.customers.map((customer) => {
     const orders = db.orders.filter(
       (o) => o.customerId === customer.id && o.status !== "cancelled",
@@ -26,13 +29,21 @@ export default async function Page({
   return (
     <ListPage
       action={
-        <Button asChild variant="ghost">
-          <a href="/export/customers">خروجی CSV</a>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild variant="ghost">
+            <a href="/export/customers">خروجی CSV</a>
+          </Button>
+          {isAdmin && (
+            <Button asChild>
+              <Link href="/customers/new">مشتری جدید</Link>
+            </Button>
+          )}
+        </div>
       }
       title="مشتریان"
       params={await searchParams}
       rows={rows}
+      cities={[...new Set(rows.map((c) => c.city))]}
       columns={[
         { key: "name", label: "نام", kind: "customer" },
         { key: "email", label: "ایمیل" },

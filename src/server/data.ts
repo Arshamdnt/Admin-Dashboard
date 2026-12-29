@@ -2,6 +2,9 @@ export type ProductStatus = "active" | "draft" | "archived";
 export type OrderStatus = "pending" | "shipped" | "delivered" | "cancelled";
 export type Toman = number;
 export type Product = {
+  image: string;
+  sku: string;
+  description: string;
   id: string;
   name: string;
   category: string;
@@ -47,6 +50,9 @@ function seed() {
     const [name = "", category = "", price = "0"] = entry.split(",");
     return {
       id: `p${i + 1}`,
+      image: "",
+      sku: `SKU-${String(i + 1).padStart(4, "0")}`,
+      description: `${name} از دسته‌ی ${category}`,
       name,
       category,
       price: Number(price),

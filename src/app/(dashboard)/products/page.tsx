@@ -5,9 +5,17 @@ import Link from "next/link";
 import { ListPage } from "@/components/data-table/list-page";
 import { Button } from "@/components/ui/button";
 import { getRole } from "@/features/auth/guard";
+import catalogPhotos from "@/lib/catalog-photos.json";
 import { formatNumber, formatToman } from "@/lib/format";
 import type { SearchParams } from "@/lib/query";
 import { getData } from "@/server/repository";
+
+const photos: Record<string, string> = catalogPhotos;
+
+function seedImage(id: string) {
+  if (!/^p([1-9]|1\d|2[0-4])$/.test(id)) return "";
+  return `/catalog/${photos[id] ?? `${id}.svg`}`;
+}
 
 export const metadata: Metadata = { title: "محصولات" };
 
@@ -24,7 +32,9 @@ export default async function Page({
     return {
       ...product,
       // Display code derived from the id; a real catalog would store it
-      sku: `SKU-${product.id.slice(1, 7).padStart(4, "0").toUpperCase()}`,
+      sku: product.sku || product.id.slice(0, 8).toUpperCase(),
+      // Uploaded photo first, then a downloaded one, then the bundled artwork
+      image: product.image || seedImage(product.id),
       sold: sales.reduce((sum, item) => sum + item.quantity, 0),
       revenue: sales.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
     };
@@ -104,6 +114,11 @@ export default async function Page({
               </a>
             </Button>
             {isAdmin && (
+              <Button asChild variant="ghost">
+                <Link href="/products/categories">دسته‌ها</Link>
+              </Button>
+            )}
+            {isAdmin && (
               <Button asChild>
                 <Link href="/products/new">
                   <Plus className="size-4" aria-hidden />
@@ -114,6 +129,7 @@ export default async function Page({
           </div>
         }
         columns={[
+          ...(isAdmin ? [{ key: "select", label: "", kind: "select" as const }] : []),
           { key: "name", label: "محصول", kind: "product" },
           { key: "category", label: "دسته" },
           { key: "price", label: "قیمت", kind: "toman" },

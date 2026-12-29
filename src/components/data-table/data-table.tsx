@@ -7,6 +7,8 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import Link from "next/link";
+import { useState } from "react";
+import { BulkBar } from "@/features/products/bulk-bar";
 import { ProductName, StockLevel } from "@/features/products/product-cells";
 import { DeleteProduct } from "@/features/products/delete-product";
 import { formatDate, formatNumber, formatToman } from "@/lib/format";
@@ -24,7 +26,8 @@ export type Column = {
     | "order"
     | "product"
     | "stock"
-    | "customer";
+    | "customer"
+    | "select";
 };
 
 const green = "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300";
@@ -78,6 +81,9 @@ export function DataTable({
   rows: Row[];
   query: Record<string, string>;
 }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  // Only rows on the current page can stay selected
+  const selected = picked.filter((id) => rows.some((row) => row.id === id));
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: rows,
@@ -87,6 +93,15 @@ export function DataTable({
       id: column.key,
       accessorFn: (row: Row) => row[column.key],
       header: () => {
+        if (column.kind === "select")
+          return (
+            <input
+              type="checkbox"
+              aria-label="انتخاب همه"
+              checked={rows.length > 0 && selected.length === rows.length}
+              onChange={(e) => setPicked(e.target.checked ? rows.map((r) => r.id) : [])}
+            />
+          );
         if (column.kind === "edit") return column.label;
         const dir = query.sort === column.key && query.dir === "asc" ? "desc" : "asc";
         return (
@@ -96,7 +111,20 @@ export function DataTable({
         );
       },
       cell: ({ row }) =>
-        column.kind === "customer" ? (
+        column.kind === "select" ? (
+          <input
+            type="checkbox"
+            aria-label={`انتخاب ${row.original.name}`}
+            checked={selected.includes(row.id)}
+            onChange={(e) =>
+              setPicked(
+                e.target.checked
+                  ? [...selected, row.id]
+                  : selected.filter((id) => id !== row.id),
+              )
+            }
+          />
+        ) : column.kind === "customer" ? (
           <Link className="text-primary underline" href={`/customers/${row.id}`}>
             {String(row.original.name)}
           </Link>
@@ -105,6 +133,7 @@ export function DataTable({
             name={String(row.original.name)}
             sku={String(row.original.sku)}
             category={String(row.original.category)}
+            image={String(row.original.image ?? "")}
           />
         ) : column.kind === "stock" ? (
           <StockLevel stock={Number(row.original.stock)} />
@@ -127,6 +156,7 @@ export function DataTable({
 
   return (
     <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
+      {selected.length > 0 && <BulkBar ids={selected} onDone={() => setPicked([])} />}
       <table className="w-full text-sm whitespace-nowrap">
         <thead>
           {table.getHeaderGroups().map((group) => (
