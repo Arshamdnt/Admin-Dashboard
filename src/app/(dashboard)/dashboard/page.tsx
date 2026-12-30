@@ -1,3 +1,4 @@
+import { Figure } from "@/components/feedback/figure";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { orderStatusLabels } from "@/features/orders/status";
@@ -144,9 +145,12 @@ export default async function Page({
             ))}
           </ul>
           {runningOut.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              تا ۳۰ روز آینده کمبودی پیش‌بینی نمی‌شود.
-            </p>
+            <div className="flex flex-col items-center gap-2 text-center">
+              <Figure name="stocked" className="max-w-52" />
+              <p className="text-sm text-muted-foreground">
+                تا ۳۰ روز آینده کمبودی پیش‌بینی نمی‌شود.
+              </p>
+            </div>
           )}
         </section>
       </div>

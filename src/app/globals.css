@@ -69,3 +69,24 @@
   --rdp-accent-color: var(--primary);
   --rdp-accent-background-color: var(--muted);
 }
+
+/* Hairline figures follow the theme tokens; the plate must match the surface behind */
+.figure {
+  --hairline-plate: var(--card);
+  --hairline-hi: var(--primary);
+  --hairline-edge: var(--muted-foreground);
+  --hairline-mid: color-mix(in srgb, var(--muted-foreground) 60%, var(--hairline-plate));
+  --hairline-lo: var(--border);
+}
+
+.figure-page {
+  --hairline-plate: var(--background);
+}
+
+.figure-brand {
+  --hairline-plate: #1e1b4b;
+  --hairline-hi: #ffffff;
+  --hairline-edge: #c7d2fe;
+  --hairline-mid: #6366f1;
+  --hairline-lo: #3730a3;
+}

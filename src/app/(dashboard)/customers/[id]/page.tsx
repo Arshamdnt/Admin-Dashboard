@@ -1,3 +1,4 @@
+import { Figure } from "@/components/feedback/figure";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { orderStatusLabels } from "@/features/orders/status";
@@ -30,22 +31,29 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           {formatNumber(history.length)} سفارش، {formatToman(spent)} پرداخت‌شده
         </p>
       </div>
-      <ul
-        aria-label="تاریخچه‌ی خرید"
-        className="divide-y rounded-xl border bg-card shadow-sm"
-      >
-        {history.map((order) => (
-          <li key={order.id} className="flex flex-wrap justify-between gap-2 p-4">
-            <Link className="text-primary underline" href={`/orders/${order.id}`}>
-              {order.id}
-            </Link>
-            <span>{formatDate(order.createdAt)}</span>
-            <span>{orderStatusLabels[order.status]}</span>
-            <span>{formatToman(order.total)}</span>
-          </li>
-        ))}
-      </ul>
-      {history.length === 0 && <p>این مشتری هنوز سفارشی ندارد.</p>}
+      {history.length > 0 && (
+        <ul
+          aria-label="تاریخچه‌ی خرید"
+          className="divide-y rounded-xl border bg-card shadow-sm"
+        >
+          {history.map((order) => (
+            <li key={order.id} className="flex flex-wrap justify-between gap-2 p-4">
+              <Link className="text-primary underline" href={`/orders/${order.id}`}>
+                {order.id}
+              </Link>
+              <span>{formatDate(order.createdAt)}</span>
+              <span>{orderStatusLabels[order.status]}</span>
+              <span>{formatToman(order.total)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {history.length === 0 && (
+        <div className="flex flex-col items-center gap-2 rounded-xl border bg-card p-6 text-center">
+          <Figure name="noOrders" />
+          <p>این مشتری هنوز سفارشی ندارد.</p>
+        </div>
+      )}
     </div>
   );
 }

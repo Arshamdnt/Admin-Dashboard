@@ -1,3 +1,4 @@
+import { OfflineNotice } from "@/components/feedback/offline-notice";
 import { CommandMenu } from "@/components/layout/command-menu";
 import { Toaster } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <main id="main" className="mx-auto max-w-360 p-4 md:p-6">
           {children}
         </main>
+        <OfflineNotice />
         <Toaster position="bottom-left" dir="rtl" richColors />
       </div>
     </div>

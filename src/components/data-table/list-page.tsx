@@ -1,4 +1,4 @@
-import { SearchX } from "lucide-react";
+import { Figure } from "@/components/feedback/figure";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
@@ -59,7 +59,7 @@ export function ListPage({
         <DataTable columns={columns} rows={result.rows} query={query} />
       ) : (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card p-12 text-center">
-          <SearchX className="size-10 text-muted-foreground" aria-hidden />
+          <Figure name="empty" />
           <p className="font-medium">نتیجه‌ای پیدا نشد</p>
           <p className="text-sm text-muted-foreground">
             عبارت جستجو یا فیلترها را تغییر دهید.
