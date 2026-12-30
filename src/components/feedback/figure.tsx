@@ -1,19 +1,10 @@
 "use client";
 
-import {
-  Basket,
-  Drawer,
-  Exploded,
-  Loupe,
-  Plug,
-  Query,
-  Router,
-} from "@lucasmarkes/hairline/react";
+import { Basket, Drawer, Loupe, Plug, Query, Router } from "@lucasmarkes/hairline/react";
 import { cn } from "@/lib/utils";
 
 // Decorative line figures; every label is Persian for screen readers
 const figures = {
-  login: { Component: Exploded, label: "طرح لایه‌های یک پنجره‌ی برنامه" },
   empty: { Component: Loupe, label: "ذره‌بین روی برگه‌ی خالی" },
   notFound: { Component: Query, label: "طرح علامت سؤال" },
   error: { Component: Plug, label: "دوشاخه‌ی جدا از پریز" },

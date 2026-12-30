@@ -1,6 +1,14 @@
 "use client";
 
-import { LayoutDashboard, Package, Settings, ShoppingCart, Users } from "lucide-react";
+import {
+  LayoutDashboard,
+  Package,
+  Settings,
+  ShoppingCart,
+  Users,
+  Warehouse,
+  Map,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -10,6 +18,8 @@ const links = [
   { href: "/products", label: "محصولات", icon: Package },
   { href: "/orders", label: "سفارش‌ها", icon: ShoppingCart },
   { href: "/customers", label: "مشتریان", icon: Users },
+  { href: "/inventory", label: "انبار سه‌بعدی", icon: Warehouse },
+  { href: "/sales-map", label: "نقشه‌ی فروش", icon: Map },
   { href: "/settings", label: "تنظیمات", icon: Settings },
 ] as const;
 

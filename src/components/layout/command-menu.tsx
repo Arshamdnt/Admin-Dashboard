@@ -11,6 +11,8 @@ const commands = [
   ["/products", "محصولات"],
   ["/orders", "سفارش‌ها"],
   ["/customers", "مشتریان"],
+  ["/inventory", "انبار سه‌بعدی"],
+  ["/sales-map", "نقشه‌ی فروش"],
   ["/settings", "تنظیمات"],
 ] as const;
 

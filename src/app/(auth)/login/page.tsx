@@ -1,6 +1,7 @@
 "use client";
 
-import { Figure } from "@/components/feedback/figure";
+import { FloatingBoxes } from "@/features/three/scenes";
+import { WebGLGate } from "@/features/three/webgl-gate";
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,11 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-dvh lg:grid-cols-2">
       <div className="hidden flex-col items-center justify-center gap-4 bg-[#1e1b4b] p-12 text-center text-white lg:flex">
-        <Figure name="login" className="figure-brand max-w-md" />
+        <div className="h-80 w-full max-w-md" dir="ltr">
+          <WebGLGate>
+            <FloatingBoxes />
+          </WebGLGate>
+        </div>
         <p className="text-3xl font-bold">پنل مدیریت فروشگاه</p>
         <p>فروش، سفارش‌ها، محصولات و مشتریان در یک نگاه.</p>
       </div>
