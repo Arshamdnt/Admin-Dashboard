@@ -1,3 +1,4 @@
+import type { StoreSettings } from "./settings";
 import { integer, jsonb, pgTable, text } from "drizzle-orm/pg-core";
 import type {
   StatusEvent,
@@ -36,4 +37,9 @@ export const orders = pgTable("orders", {
   status: text().$type<OrderStatus>().notNull(),
   paymentStatus: text().$type<PaymentStatus>().notNull(),
   createdAt: text().notNull(),
+});
+
+export const settings = pgTable("settings", {
+  id: text().primaryKey(),
+  data: jsonb().$type<StoreSettings>().notNull(),
 });

@@ -1,3 +1,4 @@
+import { revenueOf } from "@/features/orders/metrics";
 import type { Metadata } from "next";
 import { Figure } from "@/components/feedback/figure";
 import Link from "next/link";
@@ -16,9 +17,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const history = orders
     .filter((o) => o.customerId === id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const spent = history
-    .filter((o) => o.status !== "cancelled" && o.paymentStatus === "paid")
-    .reduce((sum, o) => sum + o.total, 0);
+  const spent = revenueOf(history);
 
   return (
     <div className="max-w-2xl space-y-4">

@@ -1,16 +1,7 @@
+import { orderStatusLabels, paymentLabels } from "../../lib/labels";
 import type { Order, OrderStatus } from "@/server/data";
 
-export const orderStatusLabels: Record<OrderStatus, string> = {
-  pending: "در انتظار",
-  shipped: "ارسال‌شده",
-  delivered: "تحویل‌شده",
-  cancelled: "لغوشده",
-};
-export const paymentLabels = {
-  paid: "پرداخت‌شده",
-  unpaid: "پرداخت‌نشده",
-  refunded: "بازپرداخت",
-} as const;
+export { orderStatusLabels, paymentLabels };
 
 export type OrderAction = "ship" | "deliver" | "cancel" | "refund";
 export const actionLabels: Record<OrderAction, string> = {

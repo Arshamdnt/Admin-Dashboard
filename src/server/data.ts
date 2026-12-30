@@ -45,7 +45,7 @@ const people =
     "|",
   );
 
-function seed() {
+export function seed() {
   const products: Product[] = catalog.map((entry, i) => {
     const [name = "", category = "", price = "0"] = entry.split(",");
     return {

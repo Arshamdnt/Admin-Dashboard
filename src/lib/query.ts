@@ -5,7 +5,7 @@ export const PAGE_SIZE = 10;
 const normalize = (text: string) =>
   text.toLowerCase().replaceAll("ي", "ی").replaceAll("ك", "ک");
 
-export function queryRows(rows: Row[], params: SearchParams) {
+export function queryRows(rows: Row[], params: SearchParams, pageSize = PAGE_SIZE) {
   const get = (key: string) => (typeof params[key] === "string" ? params[key] : "");
   const q = get("q").trim();
   const status = get("status");
@@ -29,7 +29,10 @@ export function queryRows(rows: Row[], params: SearchParams) {
       (!to || String(row.createdAt).slice(0, 10) <= to) &&
       (!q ||
         Object.entries(row).some(
-          ([key, v]) => key !== "image" && normalize(String(v)).includes(normalize(q)),
+          ([key, v]) =>
+            key !== "image" &&
+            key !== "lowAt" &&
+            normalize(String(v)).includes(normalize(q)),
         )),
   );
   if (sort) {
@@ -40,10 +43,10 @@ export function queryRows(rows: Row[], params: SearchParams) {
       return dir === "asc" ? result : -result;
     });
   }
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(pageCount, Math.max(1, Math.trunc(Number(get("page"))) || 1));
   return {
-    rows: filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    rows: filtered.slice((page - 1) * pageSize, page * pageSize),
     total: filtered.length,
     page,
     pageCount,

@@ -37,7 +37,7 @@ export default async function Page({
       before: previous.sales,
     },
     {
-      label: "سفارش‌ها",
+      label: "سفارش‌های پرداخت‌شده",
       text: formatNumber(current.count),
       now: current.count,
       before: previous.count,

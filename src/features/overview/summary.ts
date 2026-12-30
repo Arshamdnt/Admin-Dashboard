@@ -1,9 +1,10 @@
+import { isRevenue } from "@/features/orders/metrics";
 import type { Order, Product } from "@/server/data";
 
 const DAY = 86_400_000;
 
 export function summarize(orders: Order[], products: Product[], range: number) {
-  const valid = orders.filter((o) => o.status !== "cancelled");
+  const valid = orders.filter(isRevenue);
   // Demo data is static, so periods end at the latest order instead of "now"
   const end = Math.max(0, ...valid.map((o) => Date.parse(o.createdAt)));
   const age = (o: Order) => Math.floor((end - Date.parse(o.createdAt)) / DAY);

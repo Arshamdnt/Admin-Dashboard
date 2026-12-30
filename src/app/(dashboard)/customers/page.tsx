@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- the CSV link is a file download */
+import { revenueOf } from "@/features/orders/metrics";
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,13 +18,11 @@ export default async function Page({
   const db = await getData();
   const isAdmin = (await getRole()) === "admin";
   const rows = db.customers.map((customer) => {
-    const orders = db.orders.filter(
-      (o) => o.customerId === customer.id && o.status !== "cancelled",
-    );
+    const orders = db.orders.filter((o) => o.customerId === customer.id);
     return {
       ...customer,
       orderCount: orders.length,
-      totalSpent: orders.reduce((sum, o) => sum + o.total, 0),
+      totalSpent: revenueOf(orders),
     };
   });
   return (

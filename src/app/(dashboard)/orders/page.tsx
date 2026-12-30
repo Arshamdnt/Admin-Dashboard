@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- the CSV link is a file download */
+import { orderStatusLabels } from "@/lib/labels";
 import { Button } from "@/components/ui/button";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -42,12 +43,7 @@ export default async function Page({
       params={await searchParams}
       rows={rows}
       orderFilters
-      statuses={[
-        ["pending", "در انتظار"],
-        ["shipped", "ارسال‌شده"],
-        ["delivered", "تحویل‌شده"],
-        ["cancelled", "لغوشده"],
-      ]}
+      statuses={Object.entries(orderStatusLabels)}
       columns={[
         { key: "id", label: "شماره", kind: "order" },
         { key: "customer", label: "مشتری" },

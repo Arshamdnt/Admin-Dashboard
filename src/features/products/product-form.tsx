@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { productStatusLabels } from "@/lib/labels";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ImageField } from "./image-field";
@@ -104,9 +105,11 @@ export function ProductForm({
       <div>
         <label htmlFor="status">وضعیت</label>
         <select id="status" className={field} {...register("status")}>
-          <option value="draft">پیش‌نویس</option>
-          <option value="active">فعال</option>
-          <option value="archived">بایگانی</option>
+          {Object.entries(productStatusLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
       </div>
       <Button disabled={isSubmitting}>

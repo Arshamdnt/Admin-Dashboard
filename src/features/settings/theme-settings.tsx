@@ -20,13 +20,17 @@ export function ThemeSettings() {
   );
 
   return (
-    <fieldset className="max-w-md space-y-2 rounded-lg border bg-card p-6">
-      <legend className="font-bold">پوسته</legend>
+    <fieldset className="grid gap-3 sm:grid-cols-3">
+      <legend className="sr-only">پوسته</legend>
       {options.map(([value, label]) => (
-        <label key={value} className="flex items-center gap-2">
+        <label
+          key={value}
+          className="flex items-center gap-2 rounded-xl border p-4 has-checked:border-primary has-checked:bg-primary/10"
+        >
           <input
             type="radio"
             name="theme"
+            className="accent-primary"
             checked={isClient && theme === value}
             onChange={() => setTheme(value)}
           />

@@ -52,11 +52,11 @@ export function ProductName({
   );
 }
 
-export function StockLevel({ stock }: { stock: number }) {
+export function StockLevel({ stock, lowAt }: { stock: number; lowAt: number }) {
   const [label, color] =
     stock === 0
       ? ["ناموجود", "bg-red-500"]
-      : stock < 10
+      : stock < lowAt
         ? ["رو به اتمام", "bg-amber-500"]
         : ["موجود", "bg-green-500"];
   return (

@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- the CSV link is a file download */
+import { isRevenue } from "@/features/orders/metrics";
+import { productStatusLabels } from "@/lib/labels";
 import { AlertTriangle, Boxes, CircleCheck, Download, Plus, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,6 +11,7 @@ import catalogPhotos from "@/lib/catalog-photos.json";
 import { daysOfStock, recentSales } from "@/features/products/forecast";
 import { formatNumber, formatToman } from "@/lib/format";
 import type { SearchParams } from "@/lib/query";
+import { getSettings } from "@/server/settings";
 import { getData } from "@/server/repository";
 
 const photos: Record<string, string> = catalogPhotos;
@@ -27,12 +30,14 @@ export default async function Page({
 }) {
   const isAdmin = (await getRole()) === "admin";
   const { products, orders } = await getData();
-  const items = orders.filter((o) => o.status !== "cancelled").flatMap((o) => o.items);
+  const items = orders.filter(isRevenue).flatMap((o) => o.items);
+  const { lowStock } = await getSettings();
   const recent = recentSales(orders);
   const rows = products.map((product) => {
     const sales = items.filter((item) => item.productId === product.id);
     return {
       ...product,
+      lowAt: lowStock,
       // Display code derived from the id; a real catalog would store it
       sku: product.sku || product.id.slice(0, 8).toUpperCase(),
       // Uploaded photo first, then a downloaded one, then the bundled artwork
@@ -59,7 +64,7 @@ export default async function Page({
     },
     {
       label: "کم‌موجودی",
-      value: formatNumber(rows.filter((p) => p.stock < 10).length),
+      value: formatNumber(rows.filter((p) => p.stock < lowStock).length),
       icon: AlertTriangle,
     },
     {
@@ -110,11 +115,7 @@ export default async function Page({
         params={await searchParams}
         rows={rows}
         categories={[...new Set(rows.map((p) => p.category))]}
-        statuses={[
-          ["active", "فعال"],
-          ["draft", "پیش‌نویس"],
-          ["archived", "بایگانی"],
-        ]}
+        statuses={Object.entries(productStatusLabels)}
         action={
           <div className="flex gap-2">
             <Button asChild variant="ghost">

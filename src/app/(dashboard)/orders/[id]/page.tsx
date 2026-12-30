@@ -12,6 +12,7 @@ import {
   paymentLabels,
 } from "@/features/orders/status";
 import { formatDate, formatNumber, formatToman } from "@/lib/format";
+import { getSettings } from "@/server/settings";
 import { getData } from "@/server/repository";
 
 export const metadata: Metadata = { title: "جزئیات سفارش" };
@@ -19,6 +20,7 @@ export const metadata: Metadata = { title: "جزئیات سفارش" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { orders, customers } = await getData();
+  const store = await getSettings();
   const order = orders.find((o) => o.id === id);
   if (!order) notFound();
   const customer = customers.find((c) => c.id === order.customerId);
@@ -28,6 +30,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <div className="max-w-2xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-lg font-bold">{store.name}</p>
+          <p className="text-sm text-muted-foreground">
+            {store.address}، {store.phone}
+          </p>
+        </div>
         <h1 className="text-2xl font-bold">فاکتور سفارش {order.id}</h1>
         <PrintButton />
       </div>

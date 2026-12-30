@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DateField } from "./date-field";
+import { paymentLabels } from "@/lib/labels";
 import { useEffect, useRef, useTransition } from "react";
 
 export function Filters({
@@ -93,9 +94,11 @@ export function Filters({
             onChange={(event) => update("payment", event.target.value)}
           >
             <option value="">همه‌ی پرداخت‌ها</option>
-            <option value="paid">پرداخت‌شده</option>
-            <option value="unpaid">پرداخت‌نشده</option>
-            <option value="refunded">بازپرداخت</option>
+            {Object.entries(paymentLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
           <DateField
             label="از تاریخ"

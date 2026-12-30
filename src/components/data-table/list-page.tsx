@@ -1,6 +1,7 @@
 import { Figure } from "@/components/feedback/figure";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { getPageSize } from "@/features/settings/page-size";
 import { formatNumber } from "@/lib/format";
 import { queryRows, type Row, type SearchParams } from "@/lib/query";
 import { Filters } from "./filters";
@@ -18,7 +19,7 @@ type Props = {
   cities?: string[];
 };
 
-export function ListPage({
+export async function ListPage({
   title,
   rows,
   columns,
@@ -29,7 +30,8 @@ export function ListPage({
   orderFilters,
   cities,
 }: Props) {
-  const result = queryRows(rows, params);
+  const pageSize = await getPageSize();
+  const result = queryRows(rows, params, pageSize);
   const query = {
     q: result.q,
     status: result.status,
@@ -76,12 +78,12 @@ export function ListPage({
               className="border bg-card"
               href={{ query: { ...query, page: result.page - 1 } }}
             >
-              ۱۰ مورد قبلی
+              {formatNumber(pageSize)} مورد قبلی
             </Link>
           </Button>
         ) : (
           <Button variant="ghost" className="border" disabled>
-            ۱۰ مورد قبلی
+            {formatNumber(pageSize)} مورد قبلی
           </Button>
         )}
         <span>
@@ -91,11 +93,11 @@ export function ListPage({
         {result.page < result.pageCount ? (
           <Button asChild>
             <Link href={{ query: { ...query, page: result.page + 1 } }}>
-              ۱۰ مورد بعدی
+              {formatNumber(pageSize)} مورد بعدی
             </Link>
           </Button>
         ) : (
-          <Button disabled>۱۰ مورد بعدی</Button>
+          <Button disabled>{formatNumber(pageSize)} مورد بعدی</Button>
         )}
       </nav>
     </div>

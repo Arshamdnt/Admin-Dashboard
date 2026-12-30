@@ -7,6 +7,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import Link from "next/link";
+import { orderStatusLabels, paymentLabels, productStatusLabels } from "@/lib/labels";
 import { useState } from "react";
 import { BulkBar } from "@/features/products/bulk-bar";
 import { ProductName, StockLevel } from "@/features/products/product-cells";
@@ -45,16 +46,9 @@ const statusColors: Record<string, string> = {
 };
 
 const statusLabels: Record<string, string> = {
-  active: "فعال",
-  draft: "پیش‌نویس",
-  archived: "بایگانی",
-  pending: "در انتظار",
-  shipped: "ارسال‌شده",
-  delivered: "تحویل‌شده",
-  cancelled: "لغوشده",
-  paid: "پرداخت‌شده",
-  unpaid: "پرداخت‌نشده",
-  refunded: "بازپرداخت",
+  ...productStatusLabels,
+  ...orderStatusLabels,
+  ...paymentLabels,
 };
 
 function format(value: string | number, kind: Column["kind"]) {
@@ -136,7 +130,10 @@ export function DataTable({
             image={String(row.original.image ?? "")}
           />
         ) : column.kind === "stock" ? (
-          <StockLevel stock={Number(row.original.stock)} />
+          <StockLevel
+            stock={Number(row.original.stock)}
+            lowAt={Number(row.original.lowAt)}
+          />
         ) : column.kind === "order" ? (
           <Link className="text-primary underline" href={`/orders/${row.id}`}>
             {row.id}
