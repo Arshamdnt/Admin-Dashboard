@@ -90,3 +90,45 @@
   --hairline-mid: #6366f1;
   --hairline-lo: #3730a3;
 }
+
+@layer base {
+  /* Tailwind v4 no longer sets a pointer cursor on buttons */
+  button:not(:disabled),
+  select,
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      opacity 150ms,
+      transform 150ms;
+  }
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+  main > * {
+    animation: page-in 200ms ease-out;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}

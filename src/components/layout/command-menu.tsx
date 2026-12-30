@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ const commands = [
 ] as const;
 
 export function CommandMenu() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
 
@@ -39,7 +41,8 @@ export function CommandMenu() {
     >
       <Dialog.Trigger asChild>
         <Button variant="ghost">
-          پرش سریع <kbd dir="ltr">Ctrl K</kbd>
+          <span className="sr-only sm:not-sr-only">پرش سریع</span>{" "}
+          <kbd dir="ltr">Ctrl K</kbd>
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -51,6 +54,13 @@ export function CommandMenu() {
           <Dialog.Title className="mb-2 font-bold">پرش سریع</Dialog.Title>
           <input
             aria-label="نام صفحه"
+            onKeyDown={(event) => {
+              const first = commands.find(([, label]) => label.includes(text.trim()));
+              if (event.key === "Enter" && first) {
+                setOpen(false);
+                router.push(first[0]);
+              }
+            }}
             value={text}
             onChange={(e) => setText(e.target.value)}
             className="mb-2 h-10 w-full rounded-md border bg-card px-3"

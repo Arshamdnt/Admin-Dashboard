@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { requireAdmin } from "@/features/auth/guard";
 import { Button } from "@/components/ui/button";
 import { updateCategory } from "@/features/products/actions";
 import { formatNumber } from "@/lib/format";
 import { getData } from "@/server/repository";
+
+export const metadata: Metadata = { title: "مدیریت دسته‌ها" };
 
 export default async function Page() {
   await requireAdmin();

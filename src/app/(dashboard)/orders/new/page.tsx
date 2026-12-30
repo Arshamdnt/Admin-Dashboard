@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { requireAdmin } from "@/features/auth/guard";
 import { OrderForm } from "@/features/orders/order-form";
 import { formatNumber, formatToman } from "@/lib/format";
 import { getData } from "@/server/repository";
+
+export const metadata: Metadata = { title: "سفارش جدید" };
 
 export default async function Page() {
   await requireAdmin();

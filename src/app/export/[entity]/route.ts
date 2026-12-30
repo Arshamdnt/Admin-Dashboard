@@ -7,6 +7,24 @@ const cell = (value: unknown) => {
   return `"${(/^[=+\-@]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
 };
 
+const headers: Record<string, string> = {
+  id: "شناسه",
+  name: "نام",
+  sku: "کد کالا",
+  description: "توضیحات",
+  category: "دسته",
+  price: "قیمت (تومان)",
+  stock: "موجودی",
+  status: "وضعیت",
+  email: "ایمیل",
+  city: "شهر",
+  customerId: "شناسه‌ی مشتری",
+  total: "مبلغ (تومان)",
+  paymentStatus: "وضعیت پرداخت",
+  createdAt: "تاریخ ثبت (ISO)",
+  items: "اقلام",
+};
+
 export async function GET(
   _: Request,
   { params }: { params: Promise<{ entity: string }> },
@@ -26,7 +44,10 @@ export async function GET(
             }))
           : null;
   if (!rows) return new Response("Not found", { status: 404 });
-  const lines = [Object.keys(rows[0] ?? {}), ...rows.map((row) => Object.values(row))];
+  const lines = [
+    Object.keys(rows[0] ?? {}).map((key) => headers[key] ?? key),
+    ...rows.map((row) => Object.values(row)),
+  ];
   // The BOM makes Excel read Persian text as UTF-8
   return new Response(
     "\uFEFF" + lines.map((line) => line.map(cell).join(",")).join("\r\n"),

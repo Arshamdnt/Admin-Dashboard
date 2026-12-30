@@ -18,11 +18,13 @@ const fields = [
 ] as const;
 
 export function ProductForm({
+  categories = [],
   id,
   defaultValues,
 }: {
   id: string | null;
   defaultValues?: ProductInput;
+  categories?: string[];
 }) {
   const {
     register,
@@ -58,11 +60,17 @@ export function ProductForm({
           {errors.image.message}
         </p>
       )}
+      <datalist id="categories">
+        {categories.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
       {fields.map(([name, label, type]) => (
         <div key={name}>
           <label htmlFor={name}>{label}</label>
           <input
             id={name}
+            list={name === "category" ? "categories" : undefined}
             type={type}
             className={field}
             aria-invalid={!!errors[name]}

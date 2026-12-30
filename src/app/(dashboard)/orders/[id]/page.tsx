@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,8 @@ import {
 } from "@/features/orders/status";
 import { formatDate, formatNumber, formatToman } from "@/lib/format";
 import { getData } from "@/server/repository";
+
+export const metadata: Metadata = { title: "جزئیات سفارش" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

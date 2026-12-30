@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { requireAdmin } from "@/features/auth/guard";
 import { CustomerForm } from "@/features/customers/customer-form";
+
+export const metadata: Metadata = { title: "مشتری جدید" };
 
 export default async function Page() {
   await requireAdmin();

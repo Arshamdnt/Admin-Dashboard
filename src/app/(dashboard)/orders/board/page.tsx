@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getRole } from "@/features/auth/guard";
 import { Board } from "@/features/orders/board";
 import { getData } from "@/server/repository";
+
+export const metadata: Metadata = { title: "برد سفارش‌ها" };
 
 export default async function Page() {
   const { orders, customers } = await getData();

@@ -22,6 +22,14 @@ export function Filters({
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const field = "bg-card h-10 rounded-md border px-3 text-sm";
 
+  const search = useRef<HTMLInputElement>(null);
+  const query = params.get("q") ?? "";
+  useEffect(() => {
+    // Never overwrite text while the user is typing
+    if (search.current && document.activeElement !== search.current)
+      search.current.value = query;
+  }, [query]);
+
   useEffect(() => () => clearTimeout(timer.current), []);
 
   function update(key: string, value: string) {
@@ -36,6 +44,7 @@ export function Filters({
   return (
     <div role="search" aria-busy={pending} className="flex flex-wrap items-center gap-2">
       <input
+        ref={search}
         type="search"
         aria-label="جستجو"
         placeholder="جستجو"
