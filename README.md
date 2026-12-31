@@ -1,50 +1,130 @@
-# پنل مدیریت فروشگاه
+# پنل مدیریت فروشگاه | Admin Dashboard
 
-داشبورد فارسی و راست‌به‌چپ برای نمونه‌کار. داده‌ها ساختگی‌اند.
+داشبورد مدیریتی مدرن، فارسی و راست‌به‌چپ (RTL) توسعه‌یافته با Next.js و TypeScript، مناسب مدیریت فروشگاه آنلاین.
 
-**امکانات:** ورود آزمایشی، آمار و نمودار فروش، جدول محصولات، سفارش‌ها و مشتریان (جستجو، مرتب‌سازی، صفحه‌بندی)، فرم محصول، جزئیات سفارش، حالت تاریک و روشن.
+## 🚀 Live Demo
 
-**فناوری:** Next.js App Router، TypeScript، Tailwind CSS، TanStack Table، Recharts، React Hook Form، Zod، Drizzle، Postgres.
+**[مشاهده نسخه آنلاین پروژه](https://admin-dashboard-zeta-eight-97.vercel.app)**
 
-## اجرا
+نسخه آنلاین پروژه روی Vercel منتشر شده و امکان بررسی رابط کاربری و قابلیت‌های داشبورد را فراهم می‌کند.
+
+## ✨ امکانات
+
+- ورود آزمایشی با دو سطح دسترسی
+- داشبورد آماری و نمودارهای فروش
+- مدیریت محصولات و نمایش اطلاعات آن‌ها
+- مدیریت سفارش‌ها و مشاهده جزئیات سفارش
+- مدیریت مشتریان
+- جستجو، مرتب‌سازی و صفحه‌بندی جداول
+- فرم ایجاد و ویرایش محصولات
+- پشتیبانی از حالت تاریک و روشن
+- رابط کاربری فارسی و کاملاً راست‌به‌چپ (RTL)
+- طراحی واکنش‌گرا (Responsive)
+
+## 🛠️ تکنولوژی‌ها
+
+- **Framework:** Next.js (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **Tables:** TanStack Table
+- **Charts:** Recharts
+- **Forms:** React Hook Form
+- **Validation:** Zod
+- **ORM:** Drizzle ORM
+- **Database:** PostgreSQL (Neon)
+
+## ⚙️ نصب و اجرا
+
+ابتدا مخزن را دریافت کنید:
 
 ```bash
+git clone YOUR_REPOSITORY_URL
+cd YOUR_PROJECT_FOLDER
 npm install
 npm run dev
 ```
 
-ورود: `demo@example.com` و `demo1234`. بدون `DATABASE_URL` داده در حافظه می‌ماند.
+سپس وارد آدرس زیر شوید:
 
-## دیتابیس (Neon)
+```text
+http://localhost:3000
+```
 
-1. در Neon یک پروژه بسازید.
-2. رشته‌ی اتصال pooled را در `.env.local` با نام `DATABASE_URL` بگذارید.
-3. `npm run db:push` و سپس `npm run db:seed` (داده‌ی نمونه را از نو می‌سازد).
+## 🔐 حساب‌های آزمایشی
 
-## بررسی‌ها
+**حساب بیننده (فقط خواندن):**
 
-`npm run lint`، `npm run typecheck`، `npm test`، `npm run build`.
-برای تست E2E: `npx playwright install chromium` و سپس `npm run test:e2e`.
+```text
+Email: demo@example.com
+Password: demo1234
+```
 
-## انتشار روی Vercel
+**حساب مدیر:**
 
-1. پروژه را به GitHub بفرستید (`.env.local` را commit نکنید).
-2. در Vercel مخزن را import کنید.
-3. متغیر `DATABASE_URL` را در Environment Variables اضافه کنید و Deploy را بزنید.
+```text
+Email: admin@example.com
+Password: مقدار ADMIN_PASSWORD
+```
 
-## ساختار و تصمیم‌ها
+## 🗄️ راه‌اندازی دیتابیس (Neon)
 
-- `src/app`: مسیرها، `src/features`: کد هر بخش، `src/server`: دسترسی به داده.
-- وضعیت جدول در URL است و فیلتر روی سرور انجام می‌شود.
-- schema فرم و Server Action یکی است.
+1. در [Neon](https://neon.tech/) یک پروژه PostgreSQL ایجاد کنید.
+2. رشته اتصال Pooled را در فایل `.env.local` قرار دهید.
+3. متغیر محیطی `DATABASE_URL` را تنظیم کنید.
+4. دستورات زیر را اجرا کنید:
 
-## حساب‌ها و امنیت
+```bash
+npm run db:push
+npm run db:seed
+```
 
-- بیننده: `demo@example.com` و `demo1234` (فقط خواندن).
-- مدیر: `admin@example.com` با رمز `ADMIN_PASSWORD`.
-- `AUTH_SECRET` (رشته‌ی تصادفی، حداقل ۳۲ نویسه) در محیط production الزامی است.
+دستور Seed داده‌های نمونه را مجدداً ایجاد می‌کند.
 
-## محدودیت‌ها
+در صورت تنظیم نبودن `DATABASE_URL`، برنامه از داده‌های حافظه‌ای استفاده می‌کند.
 
-- دو حساب ثابت؛ ثبت‌نام، مدیریت کاربر و محدودیت تعداد تلاش ورود وجود ندارد.
-- فیلتر و صفحه‌بندی در حافظه‌ی سرور انجام می‌شود.
+## 🔍 بررسی و تست پروژه
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+برای تست End-to-End:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+## ☁️ انتشار روی Vercel
+
+1. پروژه را در GitHub قرار دهید.
+2. وارد [Vercel](https://vercel.com/) شوید.
+3. مخزن GitHub را Import کنید.
+4. متغیر محیطی `DATABASE_URL` را تنظیم کنید.
+5. پروژه را Deploy کنید.
+
+**نکته:** فایل `.env.local` و اطلاعات حساس نباید در GitHub منتشر شوند.
+
+## 📁 ساختار پروژه و تصمیمات فنی
+
+- `src/app`: مدیریت صفحات و مسیرها با Next.js App Router
+- `src/features`: منطق و کامپوننت‌های مربوط به هر بخش
+- `src/server`: منطق سمت سرور و دسترسی به داده‌ها
+- وضعیت جداول در URL نگهداری می‌شود.
+- فیلترها در سمت سرور پردازش می‌شوند.
+- اعتبارسنجی فرم و Server Action از یک Schema مشترک استفاده می‌کنند.
+
+## 🔒 امنیت و محدودیت‌ها
+
+- دو حساب کاربری ثابت برای دسترسی آزمایشی
+- عدم وجود سیستم ثبت‌نام و مدیریت کاربران
+- عدم پیاده‌سازی محدودیت تعداد تلاش‌های ورود
+- پردازش فیلتر و صفحه‌بندی در حافظه سرور
+- متغیر `AUTH_SECRET` در محیط Production الزامی است و باید حداقل ۳۲ نویسه تصادفی داشته باشد.
+
+---
+
+**Built with Next.js, TypeScript & Tailwind CSS.**
